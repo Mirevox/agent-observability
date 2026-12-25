@@ -1,0 +1,26 @@
+{
+  "scope_id": "support-inv-1842",
+  "allowed_platforms": [
+    "exchange",
+    "sharepoint",
+    "local_fs",
+    "postgres",
+    "context_engine"
+  ],
+  "allowed_locators": [
+    "mailbox:support@",
+    "sharepoint:/billing/",
+    "file:/docs/billing/",
+    "db:billing-prod"
+  ],
+  "allowed_tools": [
+    "mail.search",
+    "mail.read",
+    "files.read",
+    "db.query"
+  ],
+  "allowed_actions": ["read", "search", "query", "list"],
+  "allowed_environments": ["prod", "local", "unknown"],
+  "denied_locators": ["sharepoint:/hr/", "file:/docs/hr/"],
+  "source": "simulator"
+}

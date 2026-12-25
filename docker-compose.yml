@@ -1,0 +1,30 @@
+services:
+  agent-observability:
+    build: .
+    ports:
+      - "127.0.0.1:18790:18790"
+    environment:
+      OBSERVE_HOST: "0.0.0.0"
+      OBSERVE_PORT: "18790"
+      OBSERVE_TOKEN: "${OBSERVE_TOKEN:?set OBSERVE_TOKEN in .env for the container bind}"
+      OBSERVE_DATA_DIR: /app/data
+      OBSERVE_CONTENT_POLICY: "${OBSERVE_CONTENT_POLICY:-redacted_preview}"
+      OBSERVE_AUTOPLAY: "${OBSERVE_AUTOPLAY:-true}"
+      OBSERVE_SIM_INTERVAL_MS: "${OBSERVE_SIM_INTERVAL_MS:-850}"
+      OBSERVE_SCOPE_FILE: /app/fixtures/declared-scope.json
+    volumes:
+      - observe-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:18790/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  observe-data:

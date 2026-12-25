@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mirevox agent observability</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="sim-banner" class="banner" hidden>
+      Simulated run. Files, mail, databases, and tool calls on this chat are produced by the v1
+      simulator. They are not live systems.
+    </div>
+
+    <header class="top">
+      <div>
+        <p class="brand">Mirevox</p>
+        <h1>What this chat is pulling in</h1>
+        <p class="lede" id="chat-line">Waiting for a chat run.</p>
+      </div>
+      <div class="top-actions">
+        <span id="live-badge" class="badge">idle</span>
+        <button type="button" id="play-btn">Play simulation</button>
+      </div>
+    </header>
+
+    <section class="coverage" id="coverage" aria-live="polite">
+      Coverage will show here once a run starts.
+    </section>
+
+    <div class="toolbar">
+      <div class="modes" role="tablist" aria-label="Primary visuals">
+        <button type="button" id="mode-context" class="mode active" role="tab" aria-selected="true">
+          Context pulled in
+        </button>
+        <button type="button" id="mode-access" class="mode" role="tab" aria-selected="false">
+          Tools and services
+        </button>
+      </div>
+      <p class="mode-help" id="mode-help">What is being pulled into this chat right now?</p>
+    </div>
+
+    <main class="stage">
+      <section class="canvas-wrap" aria-label="Live graph">
+        <canvas id="graph" width="960" height="640"></canvas>
+        <p class="empty" id="empty-state">
+          No chat is open yet. Play the simulation to watch context pieces and access events arrive.
+        </p>
+        <p class="collapse-note" id="collapse-note" hidden></p>
+      </section>
+      <aside class="inspector" id="inspector">
+        <h2>Inspector</h2>
+        <button type="button" id="inspector-close" class="mode">Close</button>
+        <p class="muted" id="inspector-empty">Click a node to see locator, digest, preview, and the claim label.</p>
+        <dl id="inspector-fields" hidden></dl>
+      </aside>
+    </main>
+
+    <section class="support">
+      <div>
+        <h2>Blast radius</h2>
+        <p class="muted">If this run is wrong, what did it already touch?</p>
+        <div id="blast"></div>
+      </div>
+      <div>
+        <h2>Timeline</h2>
+        <p class="muted">Same events, in order. Click one to select it on the graph.</p>
+        <ol id="timeline"></ol>
+      </div>
+    </section>
+
+    <dialog id="token-dialog">
+      <form method="dialog" id="token-form">
+        <p>This bind is not loopback, so the module wants the operator token.</p>
+        <label>
+          Token
+          <input id="token-input" type="password" autocomplete="off" />
+        </label>
+        <button type="submit">Continue</button>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
