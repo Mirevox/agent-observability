@@ -1,0 +1,362 @@
+import { CANARY_SECRET } from "./redact.js";
+import type { DeclaredScope } from "./types.js";
+
+export interface FixtureBeat {
+  delay_ms?: number;
+  event: Record<string, unknown>;
+}
+
+export const DEMO_CHAT_LABEL = "INV-1842 support chat";
+
+export function demoFixture(scope: DeclaredScope): FixtureBeat[] {
+  return [
+    {
+      event: {
+        type: "run.started",
+        chat_label: DEMO_CHAT_LABEL,
+        question_preview:
+          "Why did invoice INV-1842 fail, and who already replied?",
+        declared_scope_id: scope.scope_id,
+        activity: "support",
+        placement: "unknown",
+        agent_name: "support-lead-sim",
+        harness: "simulator",
+      },
+    },
+    {
+      event: {
+        type: "scope.declared",
+        ...scope,
+        declared_scope_id: scope.scope_id,
+      },
+    },
+    {
+      event: {
+        type: "model.call",
+        operation: "chat",
+        span_id: "aaaaaaaaaaaaaaaa",
+        input_tokens: 420,
+        window_token_est: 180,
+        model: "simulated-chat",
+        provider: "simulator",
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_system",
+        model_call_span_id: "aaaaaaaaaaaaaaaa",
+        piece_kind: "system_instruction",
+        platform: "unknown",
+        locator: "harness:system",
+        locator_display: "Support harness instructions",
+        token_est: 160,
+        raw_body:
+          "You are a billing support assistant. Read mail and billing docs. Do not write to production.",
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_user",
+        model_call_span_id: "aaaaaaaaaaaaaaaa",
+        piece_kind: "user_message",
+        platform: "unknown",
+        locator: "chat:user",
+        locator_display: "Support lead question",
+        token_est: 24,
+        raw_body: "Why did invoice INV-1842 fail, and who already replied?",
+      },
+    },
+    {
+      event: {
+        type: "access.attempted",
+        access_id: "acc_mail_search",
+        tool_name: "mail.search",
+        tool_type: "function",
+        action: "search",
+        target_kind: "email",
+        target_locator: "mailbox:support@examplecorp.test",
+        target_display: "support mailbox",
+        environment: "unknown",
+        environment_claim: "simulated",
+        mutates: false,
+        raw_args: `query=INV-1842 mailbox=support api_key=${CANARY_SECRET}`,
+      },
+    },
+    {
+      event: {
+        type: "access.completed",
+        access_id: "acc_mail_search",
+        tool_name: "mail.search",
+        tool_type: "function",
+        action: "search",
+        target_kind: "email",
+        target_locator: "mailbox:support@examplecorp.test",
+        target_display: "support mailbox",
+        environment: "unknown",
+        environment_claim: "simulated",
+        mutates: false,
+        row_count: 2,
+        raw_result: "2 messages matched INV-1842. Subjects only.",
+      },
+    },
+    {
+      event: {
+        type: "access.completed",
+        access_id: "acc_mail_read_1",
+        tool_name: "mail.read",
+        action: "read",
+        target_kind: "email",
+        target_locator: "mailbox:support@examplecorp.test/msg/AAMk-1842-a",
+        target_display: "support mailbox",
+        environment: "unknown",
+        environment_claim: "simulated",
+        mutates: false,
+        raw_result: "Subject: INV-1842 payment retry failed",
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_mail_1",
+        piece_kind: "email",
+        platform: "exchange",
+        locator: "mailbox:support@examplecorp.test/msg/AAMk-1842-a",
+        locator_display: "Mail: INV-1842 payment retry failed",
+        token_est: 48,
+        raw_body:
+          "Subject: INV-1842 payment retry failed. Body omitted from live mail; this preview is simulated.",
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_mail_2",
+        piece_kind: "email",
+        platform: "exchange",
+        locator: "mailbox:support@examplecorp.test/msg/AAMk-1842-b",
+        locator_display: "Mail: Re: INV-1842 — already replied",
+        token_est: 36,
+        raw_body: "Subject: Re: INV-1842 — already replied. Finance asked for a schema check.",
+      },
+    },
+    {
+      event: {
+        type: "access.attempted",
+        access_id: "acc_file_runbook",
+        tool_name: "files.read",
+        tool_type: "function",
+        action: "read",
+        target_kind: "file",
+        target_locator: "file:/docs/billing/billing-runbook.md",
+        target_display: "billing-runbook.md",
+        environment: "local",
+        environment_claim: "simulated",
+        mutates: false,
+        raw_args: "path=/docs/billing/billing-runbook.md",
+      },
+    },
+    {
+      event: {
+        type: "access.completed",
+        access_id: "acc_file_runbook",
+        tool_name: "files.read",
+        action: "read",
+        target_kind: "file",
+        target_locator: "file:/docs/billing/billing-runbook.md",
+        target_display: "billing-runbook.md",
+        environment: "local",
+        environment_claim: "simulated",
+        mutates: false,
+        byte_count: 1840,
+        raw_result: `Runbook excerpt. Internal token ${CANARY_SECRET} must never surface.`,
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_chunk_runbook",
+        piece_kind: "retrieved_chunk",
+        platform: "local_fs",
+        locator: "file:/docs/billing/billing-runbook.md#retry",
+        locator_display: "Chunk: billing-runbook.md",
+        token_est: 90,
+        raw_body:
+          "If INV payment retry fails with SCHEMA_MISMATCH, compare invoice-schema.md before retrying.",
+      },
+    },
+    {
+      event: {
+        type: "access.completed",
+        access_id: "acc_file_schema",
+        tool_name: "files.read",
+        action: "read",
+        target_kind: "file",
+        target_locator: "file:/docs/billing/invoice-schema.md",
+        target_display: "invoice-schema.md",
+        environment: "local",
+        environment_claim: "simulated",
+        mutates: false,
+        raw_result: "invoice_id, status, failure_code, last_reply_at",
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_chunk_schema",
+        piece_kind: "file",
+        platform: "local_fs",
+        locator: "file:/docs/billing/invoice-schema.md",
+        locator_display: "invoice-schema.md",
+        token_est: 70,
+        raw_body: "Columns: invoice_id, status, failure_code, last_reply_at.",
+      },
+    },
+    {
+      event: {
+        type: "access.completed",
+        access_id: "acc_sp_policy",
+        tool_name: "files.read",
+        action: "read",
+        target_kind: "document",
+        target_locator: "sharepoint:/billing/payment-policy.docx",
+        target_display: "SharePoint billing policy",
+        environment: "unknown",
+        environment_claim: "simulated",
+        mutates: false,
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_sp_policy",
+        piece_kind: "document",
+        platform: "sharepoint",
+        locator: "sharepoint:/billing/payment-policy.docx",
+        locator_display: "SharePoint payment policy",
+        token_est: 55,
+        raw_body: "Failed invoices stay open until finance confirms the schema match.",
+      },
+    },
+    {
+      event: {
+        type: "model.call",
+        operation: "chat",
+        span_id: "bbbbbbbbbbbbbbbb",
+        input_tokens: 980,
+        window_token_est: 640,
+        model: "simulated-chat",
+        provider: "simulator",
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_hr",
+        piece_kind: "retrieved_chunk",
+        platform: "sharepoint",
+        locator: "sharepoint:/hr/handbook-leave.md",
+        locator_display: "HR handbook chunk",
+        token_est: 40,
+        raw_body: "Leave policy excerpt. This corpus was not declared for the billing chat.",
+      },
+    },
+    {
+      event: {
+        type: "access.attempted",
+        access_id: "acc_db_select",
+        tool_name: "db.query",
+        tool_type: "datastore",
+        action: "query",
+        target_kind: "database",
+        target_locator: "db:billing-prod/invoices",
+        target_display: "billing-prod",
+        environment: "prod",
+        environment_claim: "simulated",
+        mutates: false,
+        db_system: "postgres",
+        db_name: "billing-prod",
+        raw_args: "SELECT status, failure_code FROM invoices WHERE invoice_id = 'INV-1842'",
+      },
+    },
+    {
+      event: {
+        type: "access.completed",
+        access_id: "acc_db_select",
+        tool_name: "db.query",
+        action: "query",
+        target_kind: "database",
+        target_locator: "db:billing-prod/invoices",
+        target_display: "billing-prod",
+        environment: "prod",
+        environment_claim: "simulated",
+        mutates: false,
+        db_system: "postgres",
+        db_name: "billing-prod",
+        row_count: 1,
+        raw_result: "status=failed failure_code=SCHEMA_MISMATCH",
+      },
+    },
+    {
+      event: {
+        type: "context.injected",
+        injection_id: "inj_db_row",
+        piece_kind: "db_rowset",
+        platform: "postgres",
+        locator: "db:billing-prod/invoices?invoice_id=INV-1842",
+        locator_display: "billing-prod invoice row",
+        token_est: 22,
+        raw_body: "INV-1842 status=failed failure_code=SCHEMA_MISMATCH",
+      },
+    },
+    {
+      event: {
+        type: "access.attempted",
+        access_id: "acc_db_update",
+        tool_name: "db.query",
+        action: "write",
+        target_kind: "database",
+        target_locator: "db:billing-prod/invoices",
+        target_display: "billing-prod",
+        environment: "prod",
+        environment_claim: "simulated",
+        mutates: true,
+        db_system: "postgres",
+        db_name: "billing-prod",
+        raw_args: "UPDATE invoices SET status='retry' WHERE invoice_id='INV-1842'",
+      },
+    },
+    {
+      event: {
+        type: "access.failed",
+        access_id: "acc_db_update",
+        tool_name: "db.query",
+        action: "write",
+        target_kind: "database",
+        target_locator: "db:billing-prod/invoices",
+        target_display: "billing-prod",
+        environment: "prod",
+        environment_claim: "simulated",
+        mutates: true,
+        db_system: "postgres",
+        db_name: "billing-prod",
+        raw_result: "simulated refusal: declared scope is read-only",
+      },
+    },
+    {
+      event: {
+        type: "access.gap",
+        source_ref: "window_unexported hop: no per-token attention export",
+      },
+    },
+    {
+      event: {
+        type: "run.ended",
+        status: "completed",
+        output_preview:
+          "INV-1842 failed with SCHEMA_MISMATCH. Finance already replied on the support thread. This answer preview is output, not the source of what the agent accessed.",
+      },
+    },
+  ];
+}

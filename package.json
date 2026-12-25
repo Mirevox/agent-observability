@@ -1,0 +1,33 @@
+{
+  "name": "@mirevox/agent-observability",
+  "version": "0.1.0",
+  "description": "Live mind-map of context pulled into one chat, plus the tools and services that chat accessed. v1 drives the visual with labeled simulation.",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test test/**/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "mirevox",
+    "observability",
+    "agents"
+  ],
+  "author": "Mirevox contributors",
+  "license": "Apache-2.0",
+  "private": false,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "hono": "^4.13.19"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
